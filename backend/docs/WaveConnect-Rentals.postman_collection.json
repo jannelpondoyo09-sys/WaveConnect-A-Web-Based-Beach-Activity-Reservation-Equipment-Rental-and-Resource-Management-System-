@@ -1,0 +1,642 @@
+{
+  "info": {
+    "_postman_id": "e62c59be-d33d-4c16-b843-b07dbd4cc1af",
+    "name": "WaveConnect Rentals",
+    "description": "WaveConnect rental operations, payment verification, walk-in checkout, and admin revenue APIs. Payment references are unique; customer proof images accept JPG, PNG, or WebP up to 2 MB. Paid cancellations are non-refundable and remain revenue. See rental-flow-api.md and revenue-analytics-api.md for payment configuration, inventory, and accounting rules.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api/v1"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "rentalId",
+      "value": "1"
+    },
+    {
+      "key": "equipmentId",
+      "value": "1"
+    },
+    {
+      "key": "reservationId",
+      "value": "1"
+    },
+    {
+      "key": "paymentId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "List requested rentals",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/rentals?status=requested"
+      }
+    },
+    {
+      "name": "List equipment stock",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/equipment?per_page=20",
+        "description": "Returns total, available, rented, damaged, and maintenance counts plus derived stock_status."
+      }
+    },
+    {
+      "name": "Create equipment with image",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "Longboard",
+              "type": "text"
+            },
+            {
+              "key": "category",
+              "value": "surfboard",
+              "type": "text"
+            },
+            {
+              "key": "rental_price",
+              "value": "350",
+              "type": "text"
+            },
+            {
+              "key": "quantity_total",
+              "value": "4",
+              "type": "text"
+            },
+            {
+              "key": "low_stock_threshold",
+              "value": "2",
+              "type": "text"
+            },
+            {
+              "key": "is_active",
+              "value": "1",
+              "type": "text"
+            },
+            {
+              "key": "image",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/equipment",
+        "description": "Staff/admin only. Multipart form data; choose a JPG, PNG, or WebP file up to 2 MB. Postman supplies the multipart Content-Type."
+      }
+    },
+    {
+      "name": "Add equipment stock",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\r\n  \"quantity\": 4\r\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/equipment/{{equipmentId}}/stock",
+        "description": "Staff/admin only. Adds to the existing equipment row's quantity_total."
+      }
+    },
+    {
+      "name": "Replace equipment image",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "_method",
+              "value": "PUT",
+              "type": "text"
+            },
+            {
+              "key": "name",
+              "value": "Longboard",
+              "type": "text"
+            },
+            {
+              "key": "category",
+              "value": "surfboard",
+              "type": "text"
+            },
+            {
+              "key": "rental_price",
+              "value": "350",
+              "type": "text"
+            },
+            {
+              "key": "quantity_total",
+              "value": "4",
+              "type": "text"
+            },
+            {
+              "key": "low_stock_threshold",
+              "value": "2",
+              "type": "text"
+            },
+            {
+              "key": "is_active",
+              "value": "1",
+              "type": "text"
+            },
+            {
+              "key": "image",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/equipment/{{equipmentId}}",
+        "description": "Staff/admin only. Send all required equipment fields with the replacement image; the previously uploaded file is removed after the database update succeeds."
+      }
+    },
+    {
+      "name": "Remove equipment image",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "_method",
+              "value": "PUT",
+              "type": "text"
+            },
+            {
+              "key": "name",
+              "value": "Longboard",
+              "type": "text"
+            },
+            {
+              "key": "category",
+              "value": "surfboard",
+              "type": "text"
+            },
+            {
+              "key": "rental_price",
+              "value": "350",
+              "type": "text"
+            },
+            {
+              "key": "quantity_total",
+              "value": "4",
+              "type": "text"
+            },
+            {
+              "key": "low_stock_threshold",
+              "value": "2",
+              "type": "text"
+            },
+            {
+              "key": "is_active",
+              "value": "1",
+              "type": "text"
+            },
+            {
+              "key": "remove_image",
+              "value": "1",
+              "type": "text"
+            }
+          ]
+        },
+        "url": "{{baseUrl}}/equipment/{{equipmentId}}",
+        "description": "Staff/admin only. Send the regular required equipment fields and remove_image=1. Do not include an image file."
+      }
+    },
+    {
+      "name": "Request rental with quantities",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"equipment_id\": {{equipmentId}},\n      \"quantity\": 3\n    }\n  ],\n  \"due_at\": \"2026-12-08T17:00:00+08:00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/rentals",
+        "description": "Customer only. Availability is checked, but stock is not reserved until checkout. Quantity greater than current availability returns 409."
+      }
+    },
+    {
+      "name": "Check out rental (unpaid)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/rentals/{{rentalId}}/checkout",
+        "description": "Check out a requested rental without recording payment."
+      }
+    },
+    {
+      "name": "Cancel rental",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/rentals/{{rentalId}}/cancel",
+        "description": "Cancelling releases stock. A confirmed payment remains paid and is non-refundable."
+      }
+    },
+    {
+      "name": "Check out rental and record cash payment",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"mark_as_paid\": true,\n  \"payment_method\": \"cash\",\n  \"amount_received\": \"500.00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/rentals/{{rentalId}}/checkout",
+        "description": "Checkout and record payment in the same database transaction. Cash overpayment is accepted; change is calculated by the UI."
+      }
+    },
+    {
+      "name": "Record payment for checked-out rental",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"payment_method\": \"gcash\",\n  \"amount_received\": \"300.00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/rentals/{{rentalId}}/payment"
+      }
+    },
+    {
+      "name": "Record activity reservation payment",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"payment_method\": \"cash\",\n  \"amount_received\": \"1500.00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/reservations/{{reservationId}}/payment",
+        "description": "Staff/admin only. Cash change is not counted in paid_amount."
+      }
+    },
+    {
+      "name": "Record rental fee payment",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fee_type\": \"late_fee\",\n  \"payment_method\": \"cash\",\n  \"amount_received\": \"600.00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/rentals/{{rentalId}}/fee-payment",
+        "description": "Staff/admin only. Revenue includes this fee only after collection is recorded."
+      }
+    },
+    {
+      "name": "Admin revenue report",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/analytics/revenue?from=2026-12-01&to=2026-12-31&group_by=day",
+        "description": "Admin only. Returns confirmed paid revenue sources, collected fees, net revenue, time series, and today/week/month KPIs."
+      }
+    },
+    {
+      "name": "Export admin revenue CSV",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "text/csv"
+          }
+        ],
+        "url": "{{baseUrl}}/analytics/revenue/export?from=2026-12-01&to=2026-12-31&group_by=day",
+        "description": "Admin only. Downloads the revenue time-series CSV."
+      }
+    },
+    {
+      "name": "Return rental",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"equipment_id\": {{equipmentId}},\n      \"returned_good_qty\": 0,\n      \"returned_damaged_qty\": 1,\n      \"returned_maintenance_qty\": 0,\n      \"damage_fee\": \"175.00\",\n      \"damage_notes\": \"Cracked fin\"\n    }\n  ],\n  \"late_fee\": \"100.00\",\n  \"payment_method\": \"cash\",\n  \"amount_received\": \"575.00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/rentals/{{rentalId}}/return",
+        "description": "Staff/admin only. Returned good, damaged, and maintenance quantities must sum to the rented quantity. Damage fee is per damaged unit. Optional payment fields collect the computed balance in the same transaction."
+      }
+    },
+    {
+      "name": "Repair equipment quantity",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"source\": \"damaged\",\n  \"quantity\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/equipment/{{equipmentId}}/repair",
+        "description": "Staff/admin only. Moves the specified number of damaged or under-maintenance units back into availability."
+      }
+    },
+    {
+      "name": "Activity schedule dates",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/activities/1/schedule-dates?month=2026-12",
+        "description": "Returns future dates with open capacity and open spot counts."
+      }
+    },
+    {
+      "name": "Get payment instructions",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/payments/config",
+        "description": "Returns configured GCash, Maya, and bank-transfer instructions plus local demo/counter availability."
+      }
+    },
+    {
+      "name": "Resubmit rejected reservation payment with proof",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "payment_method", "value": "gcash", "type": "text" },
+            { "key": "reference_no", "value": "GCASH-REFERENCE-123", "type": "text" },
+            { "key": "proof", "type": "file", "src": "" }
+          ]
+        },
+        "url": "{{baseUrl}}/reservations/{{reservationId}}/payments",
+        "description": "Customer only. Multipart form data; use a unique 6–100 character reference and optional JPG, PNG, or WebP proof up to 2 MB."
+      }
+    },
+    {
+      "name": "Resubmit rejected rental payment with proof",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "payment_method", "value": "maya", "type": "text" },
+            { "key": "reference_no", "value": "MAYA-REFERENCE-123", "type": "text" },
+            { "key": "proof", "type": "file", "src": "" }
+          ]
+        },
+        "url": "{{baseUrl}}/rentals/{{rentalId}}/payments",
+        "description": "Customer only. Multipart form data; use a unique 6–100 character reference and optional JPG, PNG, or WebP proof up to 2 MB."
+      }
+    },
+    {
+      "name": "List recorded payments",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/payments?status=pending",
+        "description": "Staff/admin only. Filter pending, confirmed, or rejected payments."
+      }
+    },
+    {
+      "name": "Confirm online payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/payments/{{paymentId}}/confirm",
+        "description": "Staff/admin only. Marks the payment and payable transaction as paid."
+      }
+    },
+    {
+      "name": "Reject online payment",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Reference number could not be verified.\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{baseUrl}}/payments/{{paymentId}}/reject",
+        "description": "Staff/admin only. Rejection requires a reason and creates a customer notification."
+      }
+    },
+    {
+      "name": "Create walk-in transaction (cash)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Ava Santos\",\n  \"phone\": \"09171234567\",\n  \"activity_schedule_id\": 42,\n  \"participants\": 2,\n  \"items\": [\n    { \"equipment_id\": {{equipmentId}}, \"quantity\": 2 }\n  ],\n  \"duration_hours\": 4,\n  \"payment_method\": \"cash\",\n  \"amount_received\": \"1500.00\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{baseUrl}}/walk-ins",
+        "description": "Staff/admin only. Accepts an activity, equipment, or both. Cash must cover the combined total; the response includes a printable receipt."
+      }
+    }
+  ]
+}

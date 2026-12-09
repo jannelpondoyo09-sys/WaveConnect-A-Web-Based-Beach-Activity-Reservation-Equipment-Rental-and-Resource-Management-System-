@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" fill="none">
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="800" y2="600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DBF5F1"/>
+      <stop offset="1" stop-color="#8DCFD0"/>
+    </linearGradient>
+    <linearGradient id="lens" x1="264" y1="228" x2="534" y2="388" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C3F2EF"/>
+      <stop offset="1" stop-color="#4B9DAB"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#water)" d="M0 0h800v600H0z"/>
+  <path stroke="#fff" stroke-linecap="round" stroke-width="8" d="M69 145c80-23 148-23 228 0m188 307c80-23 148-23 228 0M55 194c51-15 95-15 146 0"/>
+  <path fill="#174C5A" d="M251 254c29-32 78-52 149-52s120 20 149 52l-14 112c-5 40-39 71-79 71h-28l-28-39-28 39h-28c-40 0-74-31-79-71l-14-112Z"/>
+  <path fill="url(#lens)" stroke="#F0FFFF" stroke-width="10" d="M281 272c28-22 65-34 119-34s91 12 119 34l-12 86c-4 27-27 47-54 47h-22l-31-42-31 42h-22c-27 0-50-20-54-47l-12-86Z"/>
+  <path stroke="#174C5A" stroke-linecap="round" stroke-width="14" d="M246 272c-54-3-84 14-99 47m556-47c54-3 84 14 99 47"/>
+  <path stroke="#174C5A" stroke-linecap="round" stroke-width="14" d="M550 277c42-17 61-48 57-95"/>
+  <circle cx="607" cy="177" r="12" fill="#F6A45C"/>
+</svg>
