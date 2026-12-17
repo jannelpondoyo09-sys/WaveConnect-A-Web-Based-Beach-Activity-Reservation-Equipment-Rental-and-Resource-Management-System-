@@ -57,7 +57,7 @@ export function LandingPage() {
   return (
     <div className="landing-page">
       <section aria-labelledby="landing-title" className="landing-hero">
-        <img aria-hidden="true" alt="" className="landing-hero-image" src="/images/dahican-beach.png" />
+        <img aria-hidden="true" alt="" className="landing-hero-image" src="/images/dahican-beach.webp" />
         <div className="landing-hero-content">
           <span className="hero-kicker"><Waves aria-hidden="true" size={15} /> Dahican, Mati City</span>
           <h1 id="landing-title">Spend Less Time Waiting. <em>Spend More Time Exploring.</em></h1>

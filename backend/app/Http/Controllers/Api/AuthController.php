@@ -68,7 +68,7 @@ class AuthController extends Controller
             'errors' => null,
         ]);
     }
-
+//Delete current access token on logout 
     public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()?->delete();

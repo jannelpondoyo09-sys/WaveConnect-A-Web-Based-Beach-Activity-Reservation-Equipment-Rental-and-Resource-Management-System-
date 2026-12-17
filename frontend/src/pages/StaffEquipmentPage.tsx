@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, Minus, PackageCheck, PackagePlus, Pencil, Plus, UserRound, Wrench } from 'lucide-react'
+import { Minus, PackageCheck, PackagePlus, Pencil, Plus, UserRound, Wrench } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -349,15 +349,15 @@ export function StaffEquipmentPage() {
           >
             Add stock
           </Button>
-          <Button
-            className="staff-row-action"
-            disabled={!item.is_available}
-            leadingIcon={selectedQuantities[item.id] ? <Check aria-hidden="true" size={15} /> : <PackageCheck aria-hidden="true" size={15} />}
-            onClick={() => toggleEquipment(item)}
-            variant={selectedQuantities[item.id] ? 'secondary' : 'outline'}
-          >
-            {selectedQuantities[item.id] ? `Selected x${selectedQuantities[item.id]}` : item.is_available ? 'Add' : 'Unavailable'}
-          </Button>
+          <label className="staff-equipment-select">
+            <input
+              aria-label={`Select ${item.name} for checkout`}
+              checked={Boolean(selectedQuantities[item.id])}
+              disabled={!item.is_available && !selectedQuantities[item.id]}
+              onChange={() => toggleEquipment(item)}
+              type="checkbox"
+            />
+          </label>
           {selectedQuantities[item.id] ? (
             <div className="equipment-quantity-stepper">
               <Button aria-label={`Remove one ${item.name}`} disabled={selectedQuantities[item.id] <= 1} onClick={() => setEquipmentQuantity(item, selectedQuantities[item.id] - 1)} type="button" variant="outline"><Minus aria-hidden="true" size={15} /></Button>

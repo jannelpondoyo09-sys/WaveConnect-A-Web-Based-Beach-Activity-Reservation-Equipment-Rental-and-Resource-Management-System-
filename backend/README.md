@@ -7,6 +7,58 @@
 <a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
 </p>
 
+## Install and run locally
+
+### Prerequisites
+
+- PHP 8.3 or later and Composer
+- Node.js and npm
+- MySQL
+
+Start the MySQL server and create a database named `waveconnect`. XAMPP can provide MySQL locally, but it is optional. The Laravel API and Vite frontend run as separate development servers.
+
+### Configure and start the backend
+
+From the `backend/` directory, install PHP dependencies and create the local environment file:
+
+```powershell
+composer install
+Copy-Item .env.example .env
+php artisan key:generate
+```
+
+Check `backend/.env` and set `DB_CONNECTION=mysql`, `DB_DATABASE=waveconnect`, `DB_HOST`, `DB_PORT`, `DB_USERNAME`, and `DB_PASSWORD` for your MySQL server. Then run the database migrations:
+
+```powershell
+php artisan migrate
+```
+
+Do not use `php artisan migrate:fresh` on a database containing data. If equipment images or payment proof uploads need to be served, create Laravel's public storage link:
+
+```powershell
+php artisan storage:link
+```
+
+Start the API server from `backend/`:
+
+```powershell
+php artisan serve
+```
+
+By default, the API is available at `http://127.0.0.1:8000`.
+
+### Configure and start the frontend
+
+In a second terminal, from the `frontend/` directory, run:
+
+```powershell
+Copy-Item .env.example .env
+npm install
+npm run dev
+```
+
+By default, the frontend is available at `http://localhost:5173` and proxies API requests to the backend at `http://127.0.0.1:8000`. Keep both development servers and the MySQL server running while using the application.
+
 ## About Laravel
 
 Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
@@ -115,18 +167,6 @@ Laravel has the most extensive and thorough [documentation](https://laravel.com/
 In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
 
 You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
 
 ## Contributing
 

@@ -82,6 +82,26 @@ class RevenueAnalyticsApiTest extends TestCase
             ->assertHeader('content-type', 'text/csv; charset=UTF-8');
     }
 
+    public function test_revenue_report_uses_weekly_and_monthly_grouping_strategies(): void
+    {
+        $admin = $this->createUser('revenue-grouping-admin@example.test', Role::Admin);
+        $token = $admin->createToken('test')->plainTextToken;
+
+        $this->withToken($token)
+            ->getJson('/api/v1/analytics/revenue?from=2026-12-07&to=2027-01-03&group_by=week')
+            ->assertOk()
+            ->assertJsonPath('data.time_series.0.period', 'Week of Dec 7')
+            ->assertJsonPath('data.time_series.3.period', 'Week of Dec 28')
+            ->assertJsonCount(4, 'data.time_series');
+
+        $this->withToken($token)
+            ->getJson('/api/v1/analytics/revenue?from=2026-12-10&to=2027-02-01&group_by=month')
+            ->assertOk()
+            ->assertJsonPath('data.time_series.0.period', 'Dec 2026')
+            ->assertJsonPath('data.time_series.2.period', 'Feb 2027')
+            ->assertJsonCount(3, 'data.time_series');
+    }
+
     public function test_revenue_report_rejects_reversed_periods_and_invalid_grouping(): void
     {
         $admin = $this->createUser('revenue-validation-admin@example.test', Role::Admin);

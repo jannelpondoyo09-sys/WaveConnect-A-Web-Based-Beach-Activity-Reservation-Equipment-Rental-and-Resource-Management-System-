@@ -31,6 +31,10 @@ Only records with a paid status and recorded payment time count. Unpaid rentals,
 
 `GET /api/v1/analytics/revenue/export` accepts the same query parameters and downloads a CSV with the time-series breakdown.
 
+The time-series uses the Strategy pattern: `RevenueAnalyticsService` selects a day, week, or month grouping strategy based on the validated `group_by` value. Each strategy encapsulates how periods are started, advanced, keyed, and labeled, so a new grouping can be added without expanding conditional logic throughout the report calculation.
+
+The project also uses the Observer pattern for model events. `AppServiceProvider` registers observers such as `ReservationObserver`, which sends notifications when reservation records are created or their statuses change.
+
 ## Activity reservation payments
 
 Reservations now store a total amount snapshot when created. The amount is participant count multiplied by the activity price at booking time. Staff/admin may record collection for confirmed or completed reservations:

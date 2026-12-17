@@ -4729,6 +4729,19 @@ a {
   white-space: nowrap;
 }
 
+.staff-equipment-select {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.staff-equipment-select input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--ocean-teal);
+}
+
 .staff-row-actions .button-danger {
   color: var(--semantic-danger);
   background: #fff;

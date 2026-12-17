@@ -15,8 +15,8 @@ function isLoginOrRegistrationRequest(config: { baseURL?: string; url?: string }
   const path = `${config.baseURL ?? ''}${config.url ?? ''}`.split('?', 1)[0]
 
   return /\/auth\/(?:login|register)\/?$/.test(path)
-}
-
+} 
+// Axios interceptors 
 api.interceptors.request.use((config) => {
   if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
     config.headers.delete('Content-Type')
@@ -27,7 +27,7 @@ api.interceptors.request.use((config) => {
   }
 
   const token = getAccessToken()
-
+// Authorization header as a Bearer token
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }

@@ -20,6 +20,7 @@ class RevenueAnalyticsService
     {
         [$fromDate, $toDate] = $this->normalizePeriod($from, $to);
         $totals = $this->totalsBetween($fromDate, $toDate);
+        $groupingStrategy = $this->groupingStrategy($groupBy);
 
         return [
             'period' => [
@@ -28,7 +29,7 @@ class RevenueAnalyticsService
                 'group_by' => $groupBy,
             ],
             'totals' => $this->formatTotals($totals),
-            'time_series' => $this->timeSeries($fromDate, $toDate, $groupBy),
+            'time_series' => $this->timeSeries($fromDate, $toDate, $groupingStrategy),
             'kpis' => $this->kpis(),
         ];
     }
@@ -36,16 +37,19 @@ class RevenueAnalyticsService
     /**
      * @return list<array{period:string,rentals:string,activity_reservations:string,late_fees:string,damage_fees:string,total_revenue:string,net_revenue:string}>
      */
-    private function timeSeries(Carbon $from, Carbon $to, string $groupBy): array
-    {
+    private function timeSeries(
+        Carbon $from,
+        Carbon $to,
+        RevenueTimeSeriesGroupingStrategy $groupingStrategy,
+    ): array {
         $buckets = [];
-        $start = $this->bucketStart($from, $groupBy);
-        $end = $this->bucketStart($to, $groupBy);
+        $start = $groupingStrategy->bucketStart($from);
+        $end = $groupingStrategy->bucketStart($to);
 
-        for ($cursor = $start->copy(); $cursor->lessThanOrEqualTo($end); $cursor = $this->nextBucket($cursor, $groupBy)) {
-            $key = $this->bucketKey($cursor, $groupBy);
+        for ($cursor = $start->copy(); $cursor->lessThanOrEqualTo($end); $cursor = $groupingStrategy->nextBucket($cursor)) {
+            $key = $groupingStrategy->bucketKey($cursor);
             $buckets[$key] = [
-                'period' => $this->bucketLabel($cursor, $groupBy),
+                'period' => $groupingStrategy->bucketLabel($cursor),
                 'rentals' => 0,
                 'activity_reservations' => 0,
                 'late_fees' => 0,
@@ -55,7 +59,7 @@ class RevenueAnalyticsService
 
         foreach ($this->financialEntriesBetween($from, $to) as $entry) {
             $paidAt = Carbon::parse($entry['date']);
-            $key = $this->bucketKey($this->bucketStart($paidAt, $groupBy), $groupBy);
+            $key = $groupingStrategy->bucketKey($groupingStrategy->bucketStart($paidAt));
             if (! isset($buckets[$key])) {
                 continue;
             }
@@ -78,6 +82,15 @@ class RevenueAnalyticsService
                 'net_revenue' => $this->fromCents($gross),
             ];
         }, $buckets));
+    }
+
+    private function groupingStrategy(string $groupBy): RevenueTimeSeriesGroupingStrategy
+    {
+        return match ($groupBy) {
+            'week' => new WeeklyRevenueTimeSeriesGroupingStrategy,
+            'month' => new MonthlyRevenueTimeSeriesGroupingStrategy,
+            default => new DailyRevenueTimeSeriesGroupingStrategy,
+        };
     }
 
     /**
@@ -224,42 +237,6 @@ class RevenueAnalyticsService
         $fromDate = $from === null ? $toDate->copy()->startOfMonth() : Carbon::parse($from)->startOfDay();
 
         return [$fromDate, $toDate];
-    }
-
-    private function bucketStart(Carbon $date, string $groupBy): Carbon
-    {
-        return match ($groupBy) {
-            'week' => $date->copy()->startOfWeek(),
-            'month' => $date->copy()->startOfMonth(),
-            default => $date->copy()->startOfDay(),
-        };
-    }
-
-    private function nextBucket(Carbon $date, string $groupBy): Carbon
-    {
-        return match ($groupBy) {
-            'week' => $date->copy()->addWeek(),
-            'month' => $date->copy()->addMonth(),
-            default => $date->copy()->addDay(),
-        };
-    }
-
-    private function bucketKey(Carbon $date, string $groupBy): string
-    {
-        return match ($groupBy) {
-            'week' => $date->format('o-\WW'),
-            'month' => $date->format('Y-m'),
-            default => $date->toDateString(),
-        };
-    }
-
-    private function bucketLabel(Carbon $date, string $groupBy): string
-    {
-        return match ($groupBy) {
-            'week' => 'Week of '.$date->format('M j'),
-            'month' => $date->format('M Y'),
-            default => $date->format('M j'),
-        };
     }
 
     private function toCents(string|int|float|null $amount): int
